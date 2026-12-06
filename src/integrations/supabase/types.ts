@@ -832,6 +832,7 @@ export type Database = {
           current_attrs: Json
           current_hp: number | null
           current_will: number | null
+          hp_extra: number
           folder: string | null
           game_id: string
           happiness: number
@@ -862,6 +863,7 @@ export type Database = {
           trainings: Json
           victories: number
           will: number
+          will_extra: number
         }
         Insert: {
           ai_scene_id?: string | null
@@ -876,6 +878,7 @@ export type Database = {
           current_attrs?: Json
           current_hp?: number | null
           current_will?: number | null
+          hp_extra?: number
           folder?: string | null
           game_id: string
           happiness?: number
@@ -906,6 +909,7 @@ export type Database = {
           trainings?: Json
           victories?: number
           will?: number
+          will_extra?: number
         }
         Update: {
           ai_scene_id?: string | null
@@ -920,6 +924,7 @@ export type Database = {
           current_attrs?: Json
           current_hp?: number | null
           current_will?: number | null
+          hp_extra?: number
           folder?: string | null
           game_id?: string
           happiness?: number
@@ -950,6 +955,7 @@ export type Database = {
           trainings?: Json
           victories?: number
           will?: number
+          will_extra?: number
         }
         Relationships: [
           {
@@ -1214,6 +1220,7 @@ export type Database = {
           owner_id: string
           page_id: string
           size: number
+          status_conditions: string[]
           tint_color: string | null
           vision_enabled: boolean
           vision_radius: number
@@ -1247,6 +1254,7 @@ export type Database = {
           owner_id: string
           page_id: string
           size?: number
+          status_conditions?: string[]
           tint_color?: string | null
           vision_enabled?: boolean
           vision_radius?: number
@@ -1280,6 +1288,7 @@ export type Database = {
           owner_id?: string
           page_id?: string
           size?: number
+          status_conditions?: string[]
           tint_color?: string | null
           vision_enabled?: boolean
           vision_radius?: number
@@ -1350,6 +1359,7 @@ export type Database = {
           created_at: string
           current_hp: number | null
           current_will: number | null
+          hp_extra: number
           custom_skills: Json
           description: string | null
           folder: string | null
@@ -1374,6 +1384,7 @@ export type Database = {
           social_attrs: Json
           status_conditions: string[]
           trainings: Json
+          will_extra: number
         }
         Insert: {
           achievements?: Json
@@ -1397,6 +1408,7 @@ export type Database = {
           created_at?: string
           current_hp?: number | null
           current_will?: number | null
+          hp_extra?: number
           custom_skills?: Json
           description?: string | null
           folder?: string | null
@@ -1421,6 +1433,7 @@ export type Database = {
           social_attrs?: Json
           status_conditions?: string[]
           trainings?: Json
+          will_extra?: number
         }
         Update: {
           achievements?: Json
@@ -1444,6 +1457,7 @@ export type Database = {
           created_at?: string
           current_hp?: number | null
           current_will?: number | null
+          hp_extra?: number
           custom_skills?: Json
           description?: string | null
           folder?: string | null
@@ -1468,6 +1482,7 @@ export type Database = {
           social_attrs?: Json
           status_conditions?: string[]
           trainings?: Json
+          will_extra?: number
         }
         Relationships: [
           {

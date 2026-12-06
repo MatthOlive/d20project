@@ -206,14 +206,16 @@ export function TokenStatusBadges({
   kind,
   id,
   character,
+  status,
 }: {
   kind: TokenCharacterKind;
   id: string;
   character?: TokenCharacterVisual;
+  status?: string[];
 }) {
   const query = useCharacter(kind, id, !character);
   const data = character ?? query.data;
-  const list: string[] = data?.status ?? [];
+  const list: string[] = status ?? data?.status ?? [];
   if (list.length === 0) return null;
   return (
     <div className="pointer-events-none absolute -right-2 -top-2 flex flex-wrap items-center justify-end gap-0.5">

@@ -400,6 +400,15 @@ type ChatMessageRow = GeneratedDatabase["public"]["Tables"]["chat_messages"]["Ro
 type UnknownArgs = Record<string, unknown>;
 
 type AdditionalFunctions = {
+  add_game_engine_participants: {
+    Args: {
+      p_session_id: string;
+      p_expected_version: number;
+      p_participants: Json;
+      p_command_id: string;
+    };
+    Returns: EngineSession;
+  };
   roll_t20_attack: {
     Args: {
       p_game_id: string;

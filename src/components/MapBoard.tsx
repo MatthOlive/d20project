@@ -78,6 +78,7 @@ type Token = {
   size: number;
   owner_id: string;
   layer?: "tokens" | "gm";
+  status_conditions?: string[];
   vision_radius?: number;
   light_radius?: number;
   aura1_radius?: number;
@@ -530,7 +531,7 @@ export function MapBoard({
       const { data, error } = await supabase
         .from("tokens")
         .select(
-          "id,game_id,page_id,character_kind,character_id,label,image_url,x,y,size,owner_id,layer,vision_radius,light_radius,aura1_radius,aura1_color,aura2_radius,aura2_color,tint_color,bar_label,bar_value,bar_max,bar_color,light_enabled,light_radius_bright,light_radius_dim,light_color,light_angle,vision_enabled,vision_range",
+          "id,game_id,page_id,character_kind,character_id,label,image_url,x,y,size,owner_id,layer,status_conditions,vision_radius,light_radius,aura1_radius,aura1_color,aura2_radius,aura2_color,tint_color,bar_label,bar_value,bar_max,bar_color,light_enabled,light_radius_bright,light_radius_dim,light_color,light_angle,vision_enabled,vision_range",
         )
         .eq("game_id", gameId)
         .eq("page_id", pageId!);
@@ -913,7 +914,7 @@ export function MapBoard({
       if (!visibleIds.has(id)) return;
       (kind === "pokemon" ? pendingPokemonIds : pendingTrainerIds).add(id);
       if (row) (kind === "pokemon" ? pendingPokemonRows : pendingTrainerRows).set(id, row);
-      if (flushTimer === null) flushTimer = window.setTimeout(flushCharacterUpdates, 300);
+      if (flushTimer === null) flushTimer = window.setTimeout(flushCharacterUpdates, 50);
     };
 
     let digiRoleRefreshTimer: ReturnType<typeof setTimeout> | undefined;
@@ -2018,6 +2019,7 @@ export function MapBoard({
       y,
       size: gridSettings.size,
       layer: "tokens",
+      status_conditions: [],
     };
     // Shared token data must contain only persisted IDs: consumers send them to RPCs.
     const removeOptimistic = () => {
@@ -2025,6 +2027,11 @@ export function MapBoard({
         (old ?? []).filter((t) => t.id !== optimisticId),
       );
     };
+
+    qc.setQueryData<Token[]>(["tokens", gameId, pageId], (old) => [
+      ...(old ?? []).filter((token) => token.id !== optimisticId),
+      optimisticToken,
+    ]);
 
     const { data: createdTokenId, error } = await supabase.rpc("create_token_from_character", {
       p_game_id: gameId,
@@ -2055,6 +2062,7 @@ export function MapBoard({
     if (error) {
       // A timeout may have committed the RPC already; do not create a second token.
       if (error.code !== "PGRST202" && error.code !== "42883") {
+        removeOptimistic();
         toast.error(
           "Não foi possível confirmar a criação do token. Confira o mapa antes de tentar novamente.",
           {
@@ -2937,6 +2945,7 @@ export function MapBoard({
                           kind={t.character_kind}
                           id={t.character_id}
                           character={tokenVisuals.get(`${t.character_kind}:${t.character_id}`)}
+                          status={t.status_conditions}
                         />
                       )}
                       {t.tint_color && !isPokemonSprite && (

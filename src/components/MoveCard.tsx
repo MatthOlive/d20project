@@ -351,7 +351,7 @@ export function MoveRollResultCard({
           )}
           {crit?.isCrit && (
             <p className="mt-2 rounded-md bg-amber-400/15 px-2 py-1 text-center text-sm font-black uppercase text-amber-500">
-              Critical Hit +1 dado
+              Critical Hit +2 dados de dano
             </p>
           )}
         </section>
@@ -429,7 +429,9 @@ export function MoveRollResultCard({
                   </p>
                   <p className="truncate text-[11px] uppercase text-muted-foreground">
                     {message.card.damagePoolText}
-                    {message.damage?.critBonus ? ` + ${message.damage.critBonus} crit die` : ""}
+                    {message.damage?.critBonus
+                      ? ` + ${message.damage.critBonus} dados críticos`
+                      : ""}
                   </p>
                 </div>
                 <ResultBadge
@@ -463,6 +465,18 @@ export function MoveRollResultCard({
                         ? "Não reagiu"
                         : `${reaction.choice === "clash" ? "Clash" : "Evade"}: ${reaction.moveSuccesses} do move + ${reaction.actionsBefore} ação(ões) = ${reaction.required}`}
                     </p>
+                    {(reaction.dice ?? []).length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1" aria-label="Dados da reação">
+                        {(reaction.dice ?? []).map((die, index) => (
+                          <span
+                            key={`${reaction.requestId}-die-${index}`}
+                            className="flex h-6 min-w-6 items-center justify-center rounded border border-border bg-background px-1 text-[11px] font-bold tabular-nums"
+                          >
+                            {die}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     <div className="mt-1 flex flex-wrap gap-1 text-[11px] font-black uppercase">
                       <span
                         className={cn(

@@ -31,6 +31,13 @@ import { useGameEngine } from "@/hooks/use-game-engine";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -143,9 +150,12 @@ export function GameEnginePanel({
   const rules = getEngineRulePack(systemId);
   const tracksActions = engineTracksActions(systemId);
   const [selectedTokenIds, setSelectedTokenIds] = useState<Set<string>>(new Set());
+  const [addParticipantsOpen, setAddParticipantsOpen] = useState(false);
+  const [selectedRunningParticipantIds, setSelectedRunningParticipantIds] = useState<Set<string>>(new Set());
   const [actionType, setActionType] = useState(rules.actionTypes[0]?.id ?? "other");
   const [actionLabel, setActionLabel] = useState("");
   const selectionPageRef = useRef<string | null>(null);
+  const draggingParticipantIdRef = useRef<string | null>(null);
   const engine = useGameEngine({ gameId, actor: { userId, isNarrator } });
 
   function actionEntries(participant: EngineParticipant) {
@@ -311,7 +321,12 @@ export function GameEnginePanel({
               ? String(species.sprite_url)
               : null,
           ownerId: String(row.owner_id),
-          controllerIds: [String(row.owner_id)],
+          controllerIds: [
+            String(row.owner_id),
+            ...(Array.isArray(row.allowed_editors)
+              ? row.allowed_editors.filter((entry): entry is string => typeof entry === "string")
+              : []),
+          ],
           initiativePool: numberAt(attrs, "dexterity", 1) + numberAt(skills, "Alert", 0),
           initiativeModifier: 0,
           currentHp: typeof row.current_hp === "number" ? row.current_hp : null,
@@ -534,6 +549,40 @@ export function GameEnginePanel({
   const mayControlCurrent = mayControlEngineParticipant(current, { userId, isNarrator });
   const allInitiativesReady =
     !!session && session.state.participants.every((participant) => participant.initiative != null);
+  const runningCandidates =
+    systemId === "pokerole" &&
+    session?.status === "running" && session.state.phase === "turns" && session.page_id === currentPageId
+      ? candidates.filter(
+          (participant) => !session.state.participants.some((active) => active.id === participant.id),
+        )
+      : [];
+
+  async function addRunningParticipants() {
+    if (!isNarrator || selectedRunningParticipantIds.size === 0) return;
+    const participants = runningCandidates
+      .filter((participant) => selectedRunningParticipantIds.has(participant.id))
+      .map((participant) => {
+      // Characters controlled by a player wait for that player to roll.
+      // The narrator rolls automatically only for narrator-controlled characters.
+      const result = participant.ownerId === userId ? rules.rollInitiative(participant) : null;
+      return {
+        ...compactParticipantImage(participant),
+        initiative: result?.value ?? null,
+        metadata: result
+          ? { ...participant.metadata, initiativeDetail: result.detail }
+          : participant.metadata,
+      };
+    });
+    if (participants.length === 0) return;
+    await run(
+      async () => {
+        await engine.commit({ type: "add_participants", participants });
+        setAddParticipantsOpen(false);
+        setSelectedRunningParticipantIds(new Set());
+      },
+      `${participants.length} participante(s) adicionado(s). As iniciativas dos jogadores ficaram pendentes.`,
+    );
+  }
 
   if (engine.error) {
     return (
@@ -861,6 +910,75 @@ export function GameEnginePanel({
               </section>
             )}
 
+            {isNarrator && runningCandidates.length > 0 && (
+              <Button
+                className="w-full"
+                variant="outline"
+                disabled={engine.isBusy}
+                onClick={() => {
+                  setSelectedRunningParticipantIds(new Set());
+                  setAddParticipantsOpen(true);
+                }}
+              >
+                <Swords className="mr-1.5 h-4 w-4" />
+                Selecionar personagens para adicionar
+              </Button>
+            )}
+
+            <Dialog open={addParticipantsOpen} onOpenChange={setAddParticipantsOpen}>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Adicionar à iniciativa</DialogTitle>
+                </DialogHeader>
+                <p className="text-sm text-muted-foreground">
+                  Selecione quais personagens entram no encontro. Os demais ficam de fora.
+                </p>
+                <div className="max-h-[50vh] space-y-1 overflow-y-auto">
+                  {runningCandidates.map((participant) => (
+                    <label
+                      key={participant.id}
+                      className="flex cursor-pointer items-center gap-3 rounded-md border border-border p-2 hover:bg-muted/60"
+                    >
+                      <Checkbox
+                        checked={selectedRunningParticipantIds.has(participant.id)}
+                        onCheckedChange={(checked) =>
+                          setSelectedRunningParticipantIds((previous) => {
+                            const next = new Set(previous);
+                            if (checked === true) next.add(participant.id);
+                            else next.delete(participant.id);
+                            return next;
+                          })
+                        }
+                      />
+                      {participantImageUrl(participant) ? (
+                        <DigiRoleImage
+                          src={participantImageUrl(participant)!}
+                          alt=""
+                          className="h-9 w-9 rounded object-contain"
+                        />
+                      ) : (
+                        <div className="h-9 w-9 rounded bg-muted" />
+                      )}
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                        {participant.name}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setAddParticipantsOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button
+                    disabled={selectedRunningParticipantIds.size === 0 || engine.isBusy}
+                    onClick={() => void addRunningParticipants()}
+                  >
+                    Adicionar selecionados ({selectedRunningParticipantIds.size})
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
             <Separator />
             <section>
               <h3 className="mb-2 text-xs font-bold uppercase text-muted-foreground">Ordem</h3>
@@ -870,7 +988,43 @@ export function GameEnginePanel({
                   return (
                     <li
                       key={participant.id}
-                      className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-xs ${index === session.state.turnIndex ? "bg-primary/15 text-primary" : "bg-muted/40"}`}
+                      draggable={systemId === "pokerole" && isNarrator && session.status === "running"}
+                      onDragStart={(event) => {
+                        if (systemId !== "pokerole" || !isNarrator || session.status !== "running") return;
+                        draggingParticipantIdRef.current = participant.id;
+                        event.dataTransfer.effectAllowed = "move";
+                        event.dataTransfer.setData("text/plain", participant.id);
+                      }}
+                      onDragEnd={() => {
+                        draggingParticipantIdRef.current = null;
+                      }}
+                      onDragOver={(event) => {
+                        if (systemId !== "pokerole" || !isNarrator || session.status !== "running" || !draggingParticipantIdRef.current) return;
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect = "move";
+                      }}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        const participantId =
+                          draggingParticipantIdRef.current || event.dataTransfer.getData("text/plain");
+                        draggingParticipantIdRef.current = null;
+                        const sourceIndex = session.state.participants.findIndex(
+                          (entry) => entry.id === participantId,
+                        );
+                        if (participantId && participantId !== participant.id && sourceIndex >= 0) {
+                          void run(
+                            () =>
+                              engine.commit({
+                                type: "reorder_turns",
+                                participantId,
+                                targetIndex: index,
+                              }),
+                            "Ordem dos turnos atualizada.",
+                          );
+                        }
+                      }}
+                      title={systemId === "pokerole" && isNarrator && session.status === "running" ? "Arraste para reorganizar a ordem" : undefined}
+                      className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-xs ${index === session.state.turnIndex ? "bg-primary/15 text-primary" : "bg-muted/40"} ${systemId === "pokerole" && isNarrator && session.status === "running" ? "cursor-grab active:cursor-grabbing" : ""}`}
                     >
                       <span className="w-4 text-center text-[10px] font-bold">{index + 1}</span>
                       {imageUrl ? (

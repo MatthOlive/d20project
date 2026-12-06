@@ -134,6 +134,7 @@ type Pokemon = {
   hp: number;
   current_hp: number | null;
   will: number;
+  current_will: number | null;
   status: string[];
   notes: string;
   image_url: string | null;
@@ -567,6 +568,7 @@ export function PokemonSheet({
   const overgrownBonus = pokemon.is_overgrown ? 1 : 0;
   const maxHpEff = dynaMode ? pokemon.hp * 2 : pokemon.hp;
   const curHp = pokemon.current_hp ?? maxHpEff;
+  const curWill = pokemon.current_will ?? pokemon.will;
   const painPen = painPenaltyFor(curHp, maxHpEff);
   const boundRoll = (label: string, n: number, p?: number) =>
     onRoll(label, n, p ?? painPen, {
@@ -1089,9 +1091,9 @@ export function PokemonSheet({
             canEdit={canEdit}
             onHpChange={(n) => patch({ current_hp: n })}
             onStatusChange={(s) => patch({ status: s })}
-            will={pokemon.will}
+            will={curWill}
             willMax={ins + 2}
-            onWillChange={(n) => patch({ will: n })}
+            onWillChange={(n) => patch({ current_will: n })}
           />
         </div>
         <div className="rounded-lg border border-border bg-card p-3 min-w-0">

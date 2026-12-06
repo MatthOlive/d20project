@@ -671,7 +671,7 @@ export function MoveRollDialog({
 
     let dmg: MoveRollMessage["damage"] = null;
     if (shouldRollMoveDamage(isHit, !!isStatus, baseDmgPool)) {
-      const dmgPoolAfterPain = Math.max(0, baseDmgPool - painPenalty + (isCrit ? 1 : 0));
+      const dmgPoolAfterPain = Math.max(0, baseDmgPool - painPenalty + (isCrit ? 2 : 0));
 
       let aggDice: number[] = [];
       let aggSuccesses = 0;
@@ -723,7 +723,7 @@ export function MoveRollDialog({
         penalty: painPenalty,
         isStatus: false,
         targetDef: hasTargets ? 0 : targetDef,
-        critBonus: isCrit ? 1 : 0,
+        critBonus: isCrit ? 2 : 0,
         targets,
       };
     }
@@ -769,6 +769,7 @@ export function MoveRollDialog({
       },
       damage: dmg,
       chance,
+      system: "pokerole",
     };
     const { data: sourceMessage, error } = await supabase
       .from("chat_messages")

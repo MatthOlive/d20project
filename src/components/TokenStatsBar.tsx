@@ -12,7 +12,6 @@ type Stat = {
   color: string;
   onChange: (n: number) => void;
 };
-
 type Defenses = { def: number; spDef: number; spDefUsesInsight: boolean };
 
 export function TokenStatsBar({
@@ -509,6 +508,9 @@ function StatsRow({
               <span className="text-[10px] font-bold tabular-nums">{s.cur}</span>
             )}
             <span className="text-[9px] text-muted-foreground tabular-nums">/{s.max}</span>
+            {(s.label === "HP" || s.label === "Will") && s.cur > s.max && (
+              <span className="text-[8px] font-semibold text-amber-500">+{s.cur - s.max} extra</span>
+            )}
           </div>
         );
       })}

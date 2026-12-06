@@ -48,10 +48,19 @@ export type EngineState = {
 
 export type EngineCommand =
   | {
+      type: "add_participants";
+      participants: EngineParticipant[];
+    }
+  | {
       type: "set_initiative";
       participantId: string;
       value: number;
       detail?: Record<string, unknown>;
+    }
+  | {
+      type: "reorder_turns";
+      participantId: string;
+      targetIndex: number;
     }
   | { type: "start_turns" }
   | {

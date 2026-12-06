@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,37 +51,21 @@ export function HpAndStatusBlock({
         <div>
           <Label className="text-xs">Current HP</Label>
           <div className="flex items-center gap-1.5">
-            <Input
-              type="number"
-              min={0}
-              max={max}
-              value={current}
-              disabled={!canEdit}
-              onChange={(e) => {
-                const n = Math.max(0, Math.min(max, parseInt(e.target.value) || 0));
-                onHpChange(n);
-              }}
-              className="h-8 w-20"
-            />
+            <ResourceInput value={current} min={0} disabled={!canEdit} onCommit={onHpChange} />
             <span className="text-xs text-muted-foreground">/ {max}</span>
+            {current > max && (
+              <span className="text-[10px] font-semibold text-amber-500">+{current - max} extra</span>
+            )}
           </div>
           {showWill && (
             <div className="mt-2">
               <Label className="text-xs">Will</Label>
               <div className="flex items-center gap-1.5">
-                <Input
-                  type="number"
-                  min={0}
-                  max={willMax}
-                  value={will}
-                  disabled={!canEdit || !onWillChange}
-                  onChange={(e) => {
-                    const n = Math.max(0, Math.min(willMax!, parseInt(e.target.value) || 0));
-                    onWillChange?.(n);
-                  }}
-                  className="h-8 w-20"
-                />
+                <ResourceInput value={will} min={0} disabled={!canEdit || !onWillChange} onCommit={(value) => onWillChange?.(value)} />
                 <span className="text-xs text-muted-foreground">/ {willMax}</span>
+                {will > willMax && (
+                  <span className="text-[10px] font-semibold text-amber-500">+{will - willMax} extra</span>
+                )}
               </div>
             </div>
           )}
@@ -115,6 +99,52 @@ export function HpAndStatusBlock({
         </div>
       </div>
     </div>
+  );
+}
+
+function ResourceInput({
+  value,
+  min,
+  disabled,
+  onCommit,
+}: {
+  value: number;
+  min: number;
+  disabled: boolean;
+  onCommit: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focused.current) setDraft(String(value));
+  }, [value]);
+
+  function commit() {
+    focused.current = false;
+    const parsed = Number.parseInt(draft, 10);
+    const next = Math.max(min, Number.isFinite(parsed) ? parsed : value);
+    setDraft(String(next));
+    if (next !== value) onCommit(next);
+  }
+
+  return (
+    <Input
+      type="number"
+      min={min}
+      value={draft}
+      disabled={disabled}
+      onFocus={() => { focused.current = true; }}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+        if (event.key === "Escape") {
+          setDraft(String(value));
+          event.currentTarget.blur();
+        }
+      }}
+      className="h-8 w-20"
+    />
   );
 }
 

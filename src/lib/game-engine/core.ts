@@ -87,6 +87,41 @@ export function applyEngineCommand(
 ): EngineState {
   const next = cloneState(state);
 
+  if (command.type === "add_participants") {
+    if (!actor.isNarrator) throw new Error("Somente o narrador pode adicionar participantes.");
+    if (next.status !== "running" || next.phase !== "turns")
+      throw new Error("Só é possível adicionar participantes durante os turnos.");
+    const existing = new Set(next.participants.map((participant) => participant.id));
+    const incoming = new Set<string>();
+    for (const participant of command.participants) {
+      if (!participant.id || existing.has(participant.id) || incoming.has(participant.id))
+        throw new Error("Há participantes duplicados na seleção.");
+      incoming.add(participant.id);
+      participant.initiative = Math.trunc(participant.initiative ?? 0);
+      participant.actionsUsed = 0;
+      participant.metadata = {
+        ...participant.metadata,
+        actions: [],
+        lastActionType: null,
+        lastActionLabel: null,
+        reactionRound: next.round,
+        clashUsed: 0,
+        evasionUsed: 0,
+      };
+    }
+    const prefix = next.participants.slice(0, next.turnIndex + 1);
+    const future = [...next.participants.slice(next.turnIndex + 1), ...command.participants];
+    future.sort((left, right) => {
+      const groupDifference =
+        initiativeGroup(left, next.systemId) - initiativeGroup(right, next.systemId);
+      if (groupDifference) return groupDifference;
+      const initiativeDifference = (right.initiative ?? -9999) - (left.initiative ?? -9999);
+      return initiativeDifference || left.name.localeCompare(right.name, "pt-BR");
+    });
+    next.participants = [...prefix, ...future];
+    return next;
+  }
+
   if (command.type === "set_initiative") {
     if (next.phase !== "initiative")
       throw new Error("A iniciativa deste encontro já foi encerrada.");
@@ -95,6 +130,22 @@ export function applyEngineCommand(
     if (!mayControlEngineParticipant(participant, actor))
       throw new Error("Você não controla este participante.");
     participant.initiative = Math.trunc(command.value);
+    return next;
+  }
+
+  if (command.type === "reorder_turns") {
+    if (!actor.isNarrator) throw new Error("Somente o narrador pode reorganizar os turnos.");
+    if (next.status !== "running" || next.phase !== "turns")
+      throw new Error("A ordem só pode ser reorganizada durante os turnos.");
+    const sourceIndex = next.participants.findIndex((entry) => entry.id === command.participantId);
+    if (sourceIndex < 0) throw new Error("Participante não encontrado no encontro.");
+    if (!Number.isInteger(command.targetIndex)) throw new Error("Posição de turno inválida.");
+    const targetIndex = Math.max(0, Math.min(next.participants.length - 1, command.targetIndex));
+    const activeParticipantId = currentEngineParticipant(state)?.id;
+    const [moving] = next.participants.splice(sourceIndex, 1);
+    next.participants.splice(targetIndex, 0, moving);
+    const currentParticipantIndex = next.participants.findIndex((entry) => entry.id === activeParticipantId);
+    if (currentParticipantIndex >= 0) next.turnIndex = currentParticipantIndex;
     return next;
   }
 
