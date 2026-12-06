@@ -270,12 +270,16 @@ export function useGameEngine({ gameId, actor }: { gameId: string; actor: Engine
             : Date.now() < serverCommandUnavailableUntil
               ? { data: null, error: { code: "PGRST202", message: "Command RPC unavailable" } }
               : await supabase.rpc("commit_game_engine_command", {
-                p_session_id: latest.id,
-                p_expected_version: latest.version,
-                p_command: command.type,
-                p_payload: payload,
-              });
-        if (command.type !== "add_participants" && result.error && isServerCommandRpcUnavailable(result.error)) {
+                  p_session_id: latest.id,
+                  p_expected_version: latest.version,
+                  p_command: command.type,
+                  p_payload: payload,
+                });
+        if (
+          command.type !== "add_participants" &&
+          result.error &&
+          isServerCommandRpcUnavailable(result.error)
+        ) {
           serverCommandUnavailableUntil = Date.now() + 60_000;
           const nextState = applyEngineCommand(latest.state, command, actor);
           result = await supabase.rpc("commit_game_engine_state", {
