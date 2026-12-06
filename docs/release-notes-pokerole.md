@@ -1,4 +1,6 @@
-# D20 Project — notas de atualização: PokéRole 2.0
+# D20 Project v0.2.72 — notas de atualização: PokéRole 2.0
+
+Esta versão corrige a identificação do instalador e substitui a publicação v0.2.71, cujo pacote continuava marcado internamente como v0.2.70.
 
 ## Mudanças
 
