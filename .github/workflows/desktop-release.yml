@@ -61,6 +61,7 @@ jobs:
           name: D20 Project ${{ env.RELEASE_TAG }}
           draft: false
           prerelease: false
+          body_path: docs/release-notes-pokerole.md
           files: |
             src-tauri/target/release/bundle/nsis/D20 Project_*_x64-setup.exe
             src-tauri/target/release/bundle/nsis/D20 Project_*_x64-setup.exe.sig

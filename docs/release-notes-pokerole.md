@@ -19,4 +19,4 @@
 4. **Mudar a ordem dos turnos:** durante o combate, arraste uma linha da lista de turnos até a posição desejada. Só o mestre pode reorganizar.
 5. **Ver críticos, reações e status:** role moves e reações normalmente; os dados aparecem nos cartões do chat. Os status aparecem como ícones sobre o token no mapa.
 
-As migrações necessárias foram aplicadas ao Supabase e verificadas. Estas notas documentam as mudanças de PokéRole; a publicação de uma nova versão do aplicativo é uma etapa separada.
+As migrações necessárias foram aplicadas ao Supabase e verificadas. Estas notas acompanham a versão de PokéRole publicada pelo atualizador do aplicativo.
