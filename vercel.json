@@ -5,6 +5,7 @@
   "buildCommand": "NITRO_PRESET=vercel npm run build",
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
-    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    { "source": "/d20-lab-sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/d20-lab-manifest.webmanifest", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ]
 }

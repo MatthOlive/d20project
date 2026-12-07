@@ -16,10 +16,10 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
   head: () => ({
     meta: [
-      { title: "Sign in or create an account — D20 Project" },
-      { name: "description", content: "Sign in to D20 Project or create a free account to start running and joining online tabletop RPG campaigns in real time." },
-      { property: "og:title", content: "Sign in or create an account — D20 Project" },
-      { property: "og:description", content: "Sign in to D20 Project or create a free account to start running and joining online tabletop RPG campaigns in real time." },
+      { title: "Sign in or create an account — D20 Lab" },
+      { name: "description", content: "Sign in to D20 Lab or create a free account to start running and joining online tabletop RPG campaigns in real time." },
+      { property: "og:title", content: "Sign in or create an account — D20 Lab" },
+      { property: "og:description", content: "Sign in to D20 Lab or create a free account to start running and joining online tabletop RPG campaigns in real time." },
       { property: "og:url", content: "https://d20project.lovable.app/auth" },
     ],
     links: [
@@ -106,7 +106,7 @@ function AuthPage() {
                 <Dice5 className="h-6 w-6 text-white" />
               </div>
               <div>
-                <p className="text-lg font-black tracking-tight">D20 Project</p>
+                <p className="text-lg font-black tracking-tight">D20 Lab</p>
                 <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500">Virtual Tabletop</p>
               </div>
             </Link>

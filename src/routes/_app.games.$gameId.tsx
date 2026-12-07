@@ -846,7 +846,7 @@ function GameRoom() {
     return (
       <div className="mobile-game-shell relative flex h-dvh w-full flex-col">
         <h1 className="sr-only">
-          {game.name ? `${game.name} — D20 Project game room` : "D20 Project game room"}
+          {game.name ? `${game.name} — D20 Lab game room` : "D20 Lab game room"}
         </h1>
         <GameEngineActionBridge gameId={gameId} userId={user.id} isNarrator={isNarrator} />
         <MoveReactionCoordinator gameId={gameId} userId={user.id} />
@@ -1053,7 +1053,7 @@ function GameRoom() {
   return (
     <div className="relative h-screen w-full px-3 py-3">
       <h1 className="sr-only">
-        {game.name ? `${game.name} — D20 Project game room` : "D20 Project game room"}
+        {game.name ? `${game.name} — D20 Lab game room` : "D20 Lab game room"}
       </h1>
       <GameEngineActionBridge gameId={gameId} userId={user.id} isNarrator={isNarrator} />
       <MoveReactionCoordinator gameId={gameId} userId={user.id} />
@@ -3482,7 +3482,7 @@ function CompendiumPanel({ system = "pokerole" }: { system?: string }) {
         </TabsContent>
         <TabsContent value="notes" className="flex-1 overflow-auto p-3">
           <div className="space-y-2 rounded-md border border-border bg-card p-3 text-sm">
-            <h3 className="font-bold">Tormenta 20 no D20 Project</h3>
+            <h3 className="font-bold">Tormenta 20 no D20 Lab</h3>
             <p className="text-muted-foreground">
               Esta e uma primeira integracao jogavel: fichas, tokens, PV/PM, Defesa, rolagens d20 e
               ordem de iniciativa.

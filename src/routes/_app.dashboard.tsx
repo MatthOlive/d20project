@@ -25,10 +25,10 @@ export const Route = createFileRoute("/_app/dashboard")({
   component: Dashboard,
   head: () => ({
     meta: [
-      { title: "Your campaigns — D20 Project" },
-      { name: "description", content: "Manage your tabletop RPG campaigns on D20 Project. Create new games, join existing ones, and jump back into your virtual tabletop sessions." },
-      { property: "og:title", content: "Your campaigns — D20 Project" },
-      { property: "og:description", content: "Manage your tabletop RPG campaigns on D20 Project. Create new games, join existing ones, and jump back into your virtual tabletop sessions." },
+      { title: "Your campaigns — D20 Lab" },
+      { name: "description", content: "Manage your tabletop RPG campaigns on D20 Lab. Create new games, join existing ones, and jump back into your virtual tabletop sessions." },
+      { property: "og:title", content: "Your campaigns — D20 Lab" },
+      { property: "og:description", content: "Manage your tabletop RPG campaigns on D20 Lab. Create new games, join existing ones, and jump back into your virtual tabletop sessions." },
       { property: "og:url", content: "https://d20project.lovable.app/dashboard" },
     ],
     links: [

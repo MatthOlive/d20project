@@ -84,19 +84,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "robots", content: "noindex, nofollow, noarchive" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "D20 Project — Virtual Tabletop for Multi-System RPGs" },
-      { name: "description", content: "D20 Project is a virtual tabletop for online RPG sessions — real-time rolls, dynamic sheets, integrated chat, maps, and an optional AI narrator that learns your system." },
-      { property: "og:site_name", content: "D20 Project" },
+      { title: "D20 Lab — ambiente experimental do D20 Project" },
+      { name: "description", content: "D20 Lab é o ambiente independente de desenvolvimento e testes do D20 Project." },
+      { property: "og:site_name", content: "D20 Lab" },
       { property: "og:type", content: "website" },
-      { name: "theme-color", content: "#dc2626" },
+      { name: "theme-color", content: "#2563eb" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "manifest", href: "/d20-lab-manifest.webmanifest" },
       { rel: "icon", href: "/favicon.ico" },
-      { rel: "apple-touch-icon", href: "/pwa-icon-192.png" },
+      { rel: "apple-touch-icon", href: "/d20-lab-icon-192.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" },
@@ -107,9 +107,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "D20 Project",
-          url: "https://d20project.lovable.app",
-          description: "Virtual tabletop for multi-system RPGs with real-time rolls, dynamic sheets, and an optional AI narrator.",
+          name: "D20 Lab",
+          description: "Ambiente experimental do D20 Lab para desenvolvimento e testes.",
         }),
       },
       {
@@ -117,9 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "D20 Project",
-          url: "https://d20project.lovable.app",
-          logo: "https://d20project.lovable.app/favicon.ico",
+          name: "D20 Lab",
         }),
       },
     ],
@@ -132,9 +129,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="pt-BR" className="dark">
       <head><HeadContent /></head>
-      <body className="bg-background text-foreground">{children}<Scripts /></body>
+      <body className="bg-background text-foreground">
+        {children}
+        <div className="pointer-events-none fixed right-14 top-2 z-[200] rounded-full border border-blue-400/50 bg-slate-950/90 px-2.5 py-1 text-[10px] font-bold tracking-wider text-blue-300 shadow-lg">
+          D20 LAB · TESTE
+        </div>
+        <Scripts />
+      </body>
     </html>
   );
 }
@@ -150,7 +153,7 @@ function RootComponent() {
     if (desktop) {
       clearDesktopWebCache();
     } else if (typeof window !== "undefined" && "serviceWorker" in navigator && import.meta.env.PROD) {
-      navigator.serviceWorker.register("/sw.js").catch((error) => {
+      navigator.serviceWorker.register("/d20-lab-sw.js").catch((error) => {
         console.warn("[PWA] Service worker registration failed", error);
       });
     }

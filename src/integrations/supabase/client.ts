@@ -38,6 +38,28 @@ function createSupabaseClient() {
     throw new Error(message);
   }
 
+  // This checkout is the isolated Core Engine experiment. Do not allow it to
+  // connect to the production project (or any other hosted project by mistake).
+  const experimentalProjectRef = "wdzliboreojurixwptjd";
+  const productionProjectRef = "vgacodixwgwivxczqsnt";
+  let configuredHost: string;
+  try {
+    configuredHost = new URL(SUPABASE_URL).hostname.toLowerCase();
+  } catch {
+    throw new Error("The experimental Supabase URL is invalid.");
+  }
+
+  const configuredRef = configuredHost.split(".")[0];
+  const isLocalSupabase = ["localhost", "127.0.0.1", "::1"].includes(configuredHost);
+  if (configuredRef === productionProjectRef) {
+    throw new Error("The experimental app is blocked from connecting to production Supabase.");
+  }
+  if (!isLocalSupabase && configuredRef !== experimentalProjectRef) {
+    throw new Error(
+      "The experimental app must use its dedicated Supabase project or local Supabase.",
+    );
+  }
+
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
       storage: typeof window !== "undefined" ? localStorage : undefined,

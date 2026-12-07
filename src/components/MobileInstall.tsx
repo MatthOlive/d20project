@@ -42,7 +42,7 @@ export function MobileInstall({ showLabel = false }: { showLabel?: boolean }) {
     </Button>
     <Dialog open={help} onOpenChange={setHelp}>
       <DialogContent>
-        <DialogHeader><DialogTitle>D20 Project no celular</DialogTitle>
+        <DialogHeader><DialogTitle>D20 Lab no celular</DialogTitle>
           <DialogDescription>Abra o aplicativo diretamente pela tela inicial.</DialogDescription></DialogHeader>
         <p className="text-sm">No iPhone ou iPad, abra este site no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.</p>
         <p className="text-sm">No Android, abra o menu do Chrome e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.</p>

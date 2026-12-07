@@ -1,0 +1,26 @@
+{
+  "id": "/?app=d20-lab",
+  "name": "D20 Lab — ambiente experimental",
+  "short_name": "D20 Lab",
+  "description": "Ambiente independente de desenvolvimento e testes do D20 Project.",
+  "start_url": "/dashboard?app=d20-lab",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/d20-lab-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/d20-lab-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
