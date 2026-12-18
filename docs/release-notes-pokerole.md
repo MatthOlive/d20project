@@ -1,6 +1,6 @@
-# D20 Project v0.2.73 — PokéRole 2.0
+# D20 Project v0.2.74 — PokéRole 2.0
 
-- No chat, o autor do golpe ou o narrador pode clicar em **Will** ao lado de **Accuracy** após as reações.
-- O servidor devolve o HP efetivamente perdido pelos alvos e pelo atacante em Clash. A nova precisão usa a quantidade de dados e os limites originais.
-- O resultado aparece no chat sem registrar ação adicional, repetir reações ou aplicar dano automaticamente. Desconte o ponto de Will na ficha.
-- Cada golpe permite uma devolução. Golpes antigos sem registro de perda real ficam protegidos contra uma devolução incorreta.
+- Depois de rolar Clash ou Evade, clique em **Rerrolar reação** no cartão original do chat. O jogador que controla o alvo ou o narrador pode usar o botão.
+- O novo cartão mantém a Accuracy, a dificuldade e as outras reações. Só a reação escolhida ganha novos dados e um novo resultado.
+- Em reações avulsas, o cartão preserva o total de sucessos do golpe.
+- O dano exibido é o original. A rerrolagem de reação não altera HP nem consome outra ação. Para rerrolar apenas a Accuracy, use **Will**.

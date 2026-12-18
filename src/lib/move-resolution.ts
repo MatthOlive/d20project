@@ -1,3 +1,17 @@
+export function rerollReaction<T extends { requestId: string; choice: string; pool: number; required: number }>(
+  reactions: T[], id: string, roll: (pool: number) => { dice: number[]; successes: number; ones: number },
+) {
+  const index = reactions.findIndex(item => item.requestId === id);
+  const target = reactions[index];
+  if (!target || !["clash", "evade"].includes(target.choice)) return null;
+  const result = roll(target.pool);
+  const succeeded = result.successes >= target.required;
+  const updated = reactions.map((item, i) => i === index
+    ? { ...item, dice: result.dice, successes: result.successes, succeeded }
+    : item);
+  return { result, succeeded, updated };
+}
+
 export type MoveAccuracyOutcome = {
   requiredSuccesses: number;
   criticalSuccesses: number;

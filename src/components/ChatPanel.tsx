@@ -5,7 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dices, Send, Bot, Sparkles, Award } from "lucide-react";
-import { rollDice, parseRollCommand } from "@/lib/pokerole";
+import { rerollReaction } from "@/lib/move-resolution";
+import { rollD6, rollDice, parseRollCommand } from "@/lib/pokerole";
 import { drawReactionCard } from "@/lib/contest";
 import { cn } from "@/lib/utils";
 import { narratorTurn } from "@/lib/narrator.functions";
@@ -43,6 +44,34 @@ type Msg = {
     | null;
   created_at: string;
 };
+
+function ReactionButton({ msg, viewerId, build }: {
+  msg: Msg;
+  viewerId: string;
+  build: () => ({ label: string } & Record<string, unknown>) | null;
+}) {
+  const [busy, setBusy] = useState(false);
+  async function reroll() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const data = build();
+      if (!data) throw new Error("Reação indisponível.");
+      const { error } = await supabase.from("chat_messages").insert({
+        game_id: msg.game_id, user_id: viewerId, kind: "roll", body: data.label,
+        roll_data: { ...data, mode: "success", faces: 6, rerollSourceId: msg.id } as never,
+      });
+      if (error) throw new Error(error.message);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Falha ao rerrolar a reação.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <Button type="button" variant="outline" size="sm" className="mt-2" disabled={busy} onClick={reroll}>
+    <Dices className="size-4" /> {busy ? "Rolando…" : "Rerrolar reação"}
+  </Button>;
+}
 
 const DICE_FACES = [2, 4, 6, 8, 10, 12, 20, 100] as const;
 const CHAT_PAGE_SIZE = 200;
@@ -240,6 +269,7 @@ export function ChatPanel({
 
   useSharedChatRealtime(gameId, (message) => {
     const row = message as Msg;
+    if (row.roll_data && "rerollSourceId" in row.roll_data) return;
     if (row.roll_data && "willSourceId" in row.roll_data) {
       refreshWillHp(row.roll_data);
       return;
@@ -488,6 +518,7 @@ export function ChatPanel({
             msg={m}
             authorName={profiles[m.user_id] ?? "…"}
             isMe={m.user_id === userId}
+            viewerId={userId}
             willButton={willControl(m)}
             resolutionComplete={
               !!(
@@ -648,6 +679,7 @@ export function ChatPanel({
 }
 
 function MessageBubble({
+  viewerId,
   willButton,
   msg,
   authorName,
@@ -658,6 +690,7 @@ function MessageBubble({
   t20DamageResolution,
   onApplyT20Damage,
 }: {
+  viewerId: string;
   willButton?: React.ReactNode;
   msg: Msg;
   authorName: string;
@@ -713,7 +746,25 @@ function MessageBubble({
             </span>
           )}
         </div>
-        <MoveRollResultCard message={m} resolutionComplete={resolutionComplete} willButton={willButton} />
+        <MoveRollResultCard message={m} resolutionComplete={resolutionComplete} willButton={willButton}
+          reactionControl={(reaction) => {
+            if (m.system === "digirole" || reaction.choice === "none") return null;
+            const target = m.reactionTargets?.find(t => t.requestId === reaction.requestId);
+            if (!isGameOwner && !target?.controllerIds.includes(viewerId)) return null;
+            return <ReactionButton msg={msg} viewerId={viewerId} build={() => {
+              const next = rerollReaction(m.reactions ?? [], reaction.requestId, rollD6);
+              if (!next) return null;
+              return {
+                ...next.result,
+                label: "Rerrolagem · " + reaction.choice + " · " + reaction.targetName,
+                required: reaction.required, isHit: next.succeeded,
+                reactionCopy: { ...m, reactionTargets: undefined, imageUrl: m.imageUrl?.startsWith("data:") ? null : m.imageUrl,
+                  reactions: next.updated },
+                originalClash: reaction.choice === "clash" && reaction.succeeded,
+                requestId: reaction.requestId,
+              };
+            }} />;
+          }} />
       </div>
     );
   }
@@ -734,6 +785,10 @@ function MessageBubble({
     required?: number;
     isHit?: boolean;
     rawSuccesses?: number;
+    rerollSourceId?: string;
+    reactionCopy?: MoveRollMessage;
+    requestId?: string;
+    originalClash?: boolean;
     engineReaction?: EngineReactionResolution;
     rollType?: "damage";
     extraDice?: {
@@ -746,6 +801,13 @@ function MessageBubble({
     attackTarget?: { id: string; name: string; defense: number; damageExpression: string; hit: boolean };
   } | null;
   if (msg.kind === "roll" && rd) {
+    if (rd.rerollSourceId && rd.reactionCopy?.v === "move-1" && rd.reactionCopy.accuracy && rd.reactionCopy.card) {
+      return <div className="space-y-1">
+        <div className="text-xs font-semibold">{authorName} · {msg.body}</div>
+        <div className="text-xs text-muted-foreground">Dano do ataque original · nenhum PV alterado</div>
+        <MoveRollResultCard message={rd.reactionCopy} originalClash={{ id: rd.requestId, applied: !!rd.originalClash }} />
+      </div>;
+    }
     if (rd.system === "t20" || typeof rd.die === "number") {
       if (rd.rollType === "damage") {
         return (
@@ -912,6 +974,16 @@ function MessageBubble({
               {rd.engineReaction.actionsBefore} ação(ões) = {rd.engineReaction.requiredSuccesses}.{" "}
               Resultado: {rd.engineReaction.rolledSuccesses}.
             </p>
+            {!rd.rerollSourceId && rd.system !== "digirole" && (isMe || isGameOwner) && (
+              <ReactionButton msg={msg} viewerId={viewerId} build={() => {
+                const previous = rd.engineReaction!;
+                const result = rollD6(rd.dice?.length ?? 0);
+                const succeeded = result.successes >= previous.requiredSuccesses;
+                return { ...result, label: "Rerrolagem · " + msg.body,
+                  required: previous.requiredSuccesses, isHit: succeeded,
+                  engineReaction: { ...previous, rolledSuccesses: result.successes, succeeded } };
+              }} />
+            )}
           </div>
         ) : null}
       </div>

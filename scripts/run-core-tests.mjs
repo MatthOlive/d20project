@@ -38,6 +38,20 @@ function participant(id, kind, ownerId, initiative) {
 }
 
 const resolution = await importTypeScript("src/lib/move-resolution.ts");
+{
+  const first = { requestId: "a", choice: "evade", pool: 2, required: 2, dice: [1,2], successes: 0, succeeded: false };
+  const second = { ...first, requestId: "b", choice: "clash" };
+  const hit = resolution.rerollReaction([first, second], "a", pool => {
+    assert.equal(pool, 2);
+    return { dice: [4,6], successes: 2, ones: 0 };
+  });
+  assert.deepEqual(hit.updated[0], { ...first, dice: [4,6], successes: 2, succeeded: true });
+  assert.equal(hit.updated[1], second);
+  assert.deepEqual(first.dice, [1,2]);
+  assert.equal(resolution.rerollReaction([second], "b", () => ({ dice:[1,4], successes:1, ones:1 })).succeeded, false);
+  assert.equal(resolution.rerollReaction([{ ...first, choice:"none" }], "a", assert.fail), null);
+}
+
 const engine = await importTypeScript("src/lib/game-engine/core.ts");
 const pokerole = await importTypeScript("src/lib/pokerole.ts");
 const digirole = await importTypeScript("src/lib/digirole.ts");

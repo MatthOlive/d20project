@@ -241,10 +241,14 @@ export function MoveCard({
 export function MoveRollResultCard({
   message,
   resolutionComplete = false,
+  originalClash,
+  reactionControl,
   willButton,
 }: {
   message: MoveRollMessage;
   resolutionComplete?: boolean;
+  originalClash?: { id?: string; applied: boolean };
+  reactionControl?: (reaction: MoveReactionResponse) => ReactNode;
   willButton?: ReactNode;
 }) {
   const targets = message.damage?.targets?.filter(Boolean) ?? [];
@@ -504,7 +508,7 @@ export function MoveRollResultCard({
                         )}{" "}
                         dano
                       </span>
-                      {reaction.choice === "clash" && reaction.succeeded && (
+                      {reaction.choice === "clash" && (originalClash?.id === reaction.requestId ? originalClash?.applied : reaction.succeeded) && (
                         <span className="rounded bg-destructive/15 px-1.5 py-0.5 text-destructive">
                           {message.pokemonName}: {Math.max(1, reaction.attackerDamage ?? 1)} dano
                         </span>
@@ -524,6 +528,7 @@ export function MoveRollResultCard({
                     </span>
                   )}
                 </div>
+                {reactionControl?.(reaction)}
               </div>
             ))}
           </div>
