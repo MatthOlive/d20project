@@ -453,6 +453,10 @@ type AdditionalFunctions = {
     Args: { p_game_id: string; p_source_message_id: string; p_response: Record<string, unknown> };
     Returns: ChatMessageRow;
   };
+  reroll_pokerole_will: {
+    Args: { p_game_id: string; p_message_id: string };
+    Returns: ChatMessageRow;
+  };
   finalize_pokerole_move: {
     Args: { p_game_id: string; p_source_message_id: string };
     Returns: ChatMessageRow;

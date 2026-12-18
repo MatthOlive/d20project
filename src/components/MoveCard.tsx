@@ -241,9 +241,11 @@ export function MoveCard({
 export function MoveRollResultCard({
   message,
   resolutionComplete = false,
+  willButton,
 }: {
   message: MoveRollMessage;
   resolutionComplete?: boolean;
+  willButton?: ReactNode;
 }) {
   const targets = message.damage?.targets?.filter(Boolean) ?? [];
   const hasTargets = targets.length > 0;
@@ -310,7 +312,10 @@ export function MoveRollResultCard({
 
       {showAccuracy && (
         <section className="border-b border-border px-4 py-3">
-          <SectionPill accent={tcol.bg}>Accuracy</SectionPill>
+          <div className="flex items-center justify-between gap-2">
+            <SectionPill accent={tcol.bg}>Accuracy</SectionPill>
+            {willButton}
+          </div>
           <div className="mt-3 grid grid-cols-[104px_1fr] items-center gap-3">
             <ResultCircle
               label="Success"

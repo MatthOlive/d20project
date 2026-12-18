@@ -240,6 +240,10 @@ export function ChatPanel({
 
   useSharedChatRealtime(gameId, (message) => {
     const row = message as Msg;
+    if (row.roll_data && "willSourceId" in row.roll_data) {
+      refreshWillHp(row.roll_data);
+      return;
+    }
     const rollData = row.roll_data as unknown as { sourceAttackId?: string } | null;
     if (rollData?.sourceAttackId) {
       void qc.invalidateQueries({ queryKey: ["t20-attack-resolutions", gameId] });
@@ -362,6 +366,75 @@ export function ChatPanel({
         { count: number; mod: number }
       >,
   );
+  const willLock = useRef(false);
+  const [rollingWill, setRollingWill] = useState(false);
+  const { moveAuthors, usedWill } = useMemo(() => {
+    const moveAuthors = new Map<string, string>();
+    const usedWill = new Set<string>();
+    for (const msg of messages) {
+      const data = msg.roll_data;
+      if (msg.kind === "move" && data && "v" in data && data.v === "move-1" &&
+          data.phase === "accuracy" && data.resolutionId)
+        moveAuthors.set(data.resolutionId, msg.user_id);
+      const info = data as { willSourceId?: string; willResolutionId?: string } | null;
+      if (info?.willSourceId) usedWill.add(info.willSourceId);
+      if (info?.willResolutionId) usedWill.add(info.willResolutionId);
+    }
+    return { moveAuthors, usedWill };
+  }, [messages]);
+
+  async function rerollAccuracy(msg: Msg) {
+    if (willLock.current) return;
+    willLock.current = true;
+    setRollingWill(true);
+    try {
+      const { data, error } = await supabase.rpc("reroll_pokerole_will", {
+        p_game_id: gameId,
+        p_message_id: msg.id,
+      });
+      if (error) throw new Error(error.message);
+      if (data) {
+        qc.setQueryData<Msg[]>(["chat", gameId], old =>
+          old && !old.some(row => row.id === data.id) ? [...old, data as Msg] : old);
+        refreshWillHp(data.roll_data);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Falha ao usar Will.");
+    } finally {
+      willLock.current = false;
+      setRollingWill(false);
+    }
+  }
+
+  function refreshWillHp(payload: unknown) {
+    const changes = (payload as { restored?: unknown } | null)?.restored;
+    if (!Array.isArray(changes)) return;
+    for (const change of changes.slice(0, 100)) {
+      if (!["pokemon", "trainer"].includes(change?.kind) || typeof change.id !== "string") continue;
+      for (const view of [change.kind, `token-${change.kind}`, `token-${change.kind}-stats`])
+        void qc.invalidateQueries({ queryKey: [view, change.id] });
+    }
+    if (changes.length) void qc.invalidateQueries({ queryKey: ["mrd-target-info", gameId] });
+  }
+
+  function willControl(msg: Msg) {
+    const move = msg.roll_data;
+    if (msg.kind !== "move" || !move || !("v" in move) || move.v !== "move-1" ||
+        move.system === "digirole" || !move.accuracy?.pool) return null;
+    if (usedWill.has(msg.id)) return <span className="text-xs font-bold">Will usado</span>;
+    const author = (move.resolutionId && moveAuthors.get(move.resolutionId)) || msg.user_id;
+    if (author !== userId && !isGameOwner) return null;
+    const waiting = move.phase === "accuracy" && !!move.reactionTargets?.length;
+    return (
+      <Button type="button" size="sm" variant="outline"
+        className="h-8 gap-1.5 rounded-full border-primary/40 px-3 font-bold"
+        title={waiting ? "Aguarde as reações" : "Devolver o HP perdido e rerrolar Accuracy sem nova ação. Desconte Will manualmente."}
+        disabled={rollingWill || waiting} onClick={() => void rerollAccuracy(msg)}>
+        <Dices className="h-4 w-4" /> Will
+      </Button>
+    );
+  }
+
   const resolvedMoveIds = useMemo(
     () =>
       new Set(
@@ -415,6 +488,7 @@ export function ChatPanel({
             msg={m}
             authorName={profiles[m.user_id] ?? "…"}
             isMe={m.user_id === userId}
+            willButton={willControl(m)}
             resolutionComplete={
               !!(
                 m.roll_data &&
@@ -574,6 +648,7 @@ export function ChatPanel({
 }
 
 function MessageBubble({
+  willButton,
   msg,
   authorName,
   isMe,
@@ -583,6 +658,7 @@ function MessageBubble({
   t20DamageResolution,
   onApplyT20Damage,
 }: {
+  willButton?: React.ReactNode;
   msg: Msg;
   authorName: string;
   isMe: boolean;
@@ -633,11 +709,11 @@ function MessageBubble({
           <b>{m.card.name}</b>
           {crit?.isCrit && (
             <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-600">
-              CRÍTICO +1 dado
+              CRÍTICO +2 dados
             </span>
           )}
         </div>
-        <MoveRollResultCard message={m} resolutionComplete={resolutionComplete} />
+        <MoveRollResultCard message={m} resolutionComplete={resolutionComplete} willButton={willButton} />
       </div>
     );
   }
